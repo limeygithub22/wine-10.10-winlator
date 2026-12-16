@@ -165,7 +165,13 @@ static void UXTHEME_LoadTheme(void)
         RegCloseKey(hKey);
     }
     else
-        TRACE("Failed to open theme registry key\n");
+    {
+        TRACE("Failed to open theme registry key, defaulting to bundled Zune theme\n");
+        bThemeActive = TRUE;
+        lstrcpyW(szCurrentTheme, L"C:\\windows\\resources\\themes\\Zune\\Zune.msstyles");
+        lstrcpyW(szCurrentColor, L"NormalColor");
+        lstrcpyW(szCurrentSize, L"NormalSize");
+    }
 
     if(bThemeActive) {
         /* Make sure the theme requested is actually valid */
