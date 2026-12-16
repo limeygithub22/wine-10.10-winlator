@@ -398,7 +398,7 @@
 # @ stub DestroyDCompositionHwndTarget
 @ stdcall DestroyIcon(long)
 @ stdcall DestroyMenu(long) NtUserDestroyMenu
-# @ stub DestroyReasons
+@ stdcall DestroyReasons(ptr)
 # @ stub DestroySyntheticPointerDevice
 @ stdcall DestroyWindow(long) NtUserDestroyWindow
 @ stdcall DialogBoxIndirectParamA(long ptr long ptr long)

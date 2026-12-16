@@ -543,3 +543,13 @@ LRESULT WINAPI ImeWndProcW( HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam )
     if (!imm_ime_wnd_proc) return DefWindowProcW(hwnd, msg, wParam, lParam);
     return imm_ime_wnd_proc( hwnd, msg, wParam, lParam, FALSE );
 }
+
+
+/***********************************************************************
+ *		DestroyReasons (USER32.@)
+ */
+BOOL WINAPI DestroyReasons( void *reasons )
+{
+    TRACE( "(%p)\n", reasons );
+    return TRUE;
+}
