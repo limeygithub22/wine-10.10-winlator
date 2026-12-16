@@ -1728,6 +1728,13 @@ static BOOL ProcessStartupItems(void)
 	    hr = StrRetToBufW(&strret, pidlItem, wszCommand, MAX_PATH);
 	    if (FAILED(hr))
 		WINE_TRACE("Unable to parse display name.\n");
+	    else if ((GetFileAttributesW(wszCommand) & (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM)) ==
+                     (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM) &&
+                     GetFileAttributesW(wszCommand) != INVALID_FILE_ATTRIBUTES)
+            {
+                /* protected system files (the folder's desktop.ini) are not startup items */
+                WINE_TRACE("Skipping %s.\n", wine_dbgstr_w(wszCommand));
+            }
 	    else
             {
                 HINSTANCE hinst;
