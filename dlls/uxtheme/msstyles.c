@@ -1306,6 +1306,15 @@ static BOOL prepare_alpha (HBITMAP bmp, BOOL* hasAlpha, BOOL *hasDefaultTranspar
     return TRUE;
 }
 
+static CRITICAL_SECTION images_section;
+static CRITICAL_SECTION_DEBUG images_section_debug =
+{
+    0, 0, &images_section,
+    { &images_section_debug.ProcessLocksList, &images_section_debug.ProcessLocksList },
+      0, 0, { (DWORD_PTR)(__FILE__ ": images_section") }
+};
+static CRITICAL_SECTION images_section = { &images_section_debug, -1, 0, 0, 0, 0 };
+
 HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha, BOOL *hasDefaultTransparentColour)
 {
     WCHAR szFile[MAX_PATH];
@@ -1322,6 +1331,7 @@ HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha
     } while(*tmp++);
 
     /* Try to locate in list of loaded images */
+    EnterCriticalSection(&images_section);
     img = tc->tf->images;
     while (img)
     {
@@ -1331,6 +1341,7 @@ HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha
             *hasAlpha = img->hasAlpha;
             if (hasDefaultTransparentColour)
                 *hasDefaultTransparentColour = img->hasDefaultTransparentColour;
+            LeaveCriticalSection(&images_section);
             return img->image;
         }
         img = img->next;
@@ -1347,6 +1358,7 @@ HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha
     lstrcpyW (img->name, szFile);
     img->next = tc->tf->images;
     tc->tf->images = img;
+    LeaveCriticalSection(&images_section);
     TRACE ("new %p %s: %p\n", img, debugstr_w (img->name), img->image);
     return img->image;
 }
