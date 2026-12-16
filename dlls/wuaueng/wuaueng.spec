@@ -1,7 +1,7 @@
 1 stub GetAUOptionsEx
 2 stub DSRunStoreAsComServer
 3 stub UHRunRemoteHandlerServer
-4 stub WUCheckForUpdatesAtShutdown
+4 stdcall WUCheckForUpdatesAtShutdown(long)
 5 stub WUAutoUpdateAtShutdown
 
 @ stub GeneralizeForImaging
