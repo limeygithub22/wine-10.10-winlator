@@ -1774,6 +1774,20 @@ invalid:
 
 
 /* get geo information from the locale.nls file */
+/* the English name of a nation, from a locale of its country */
+static const WCHAR *get_geo_name( const struct geo_id *geo )
+{
+    UINT i;
+
+    for (i = 0; i < locale_table->nb_lcnames; i++)
+    {
+        const NLS_LOCALE_DATA *locale = get_locale_data( lcnames_index[i].idx );
+        if (!wcsicmp( locale_strings + locale->siso3166ctryname + 1, geo->iso2 ))
+            return locale_strings + locale->sengcountry + 1;
+    }
+    return NULL;
+}
+
 static int get_geo_info( const struct geo_id *geo, enum SYSGEOTYPE type,
                          WCHAR *buffer, int len, LANGID lang )
 {
@@ -1816,10 +1830,13 @@ static int get_geo_info( const struct geo_id *geo, enum SYSGEOTYPE type,
     case GEO_CURRENCYSYMBOL:
         str = geo->currsymbol;
         break;
-    case GEO_RFC1766:
-    case GEO_LCID:
     case GEO_FRIENDLYNAME:
     case GEO_OFFICIALNAME:
+        /* FIXME: localization, and official names */
+        if (!(str = get_geo_name( geo ))) str = geo->iso2;
+        break;
+    case GEO_RFC1766:
+    case GEO_LCID:
     case GEO_TIMEZONES:
     case GEO_OFFICIALLANGUAGES:
     case GEO_NAME:
