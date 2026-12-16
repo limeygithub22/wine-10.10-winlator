@@ -290,6 +290,22 @@ BOOL WINAPI ExitWindowsEx( UINT flags, DWORD reason )
     STARTUPINFOW si;
     void *redir;
 
+    /* An external shell session ends the Linux session itself. Record what
+       was requested before the Wine processes are asked to end. */
+    if (GetEnvironmentVariableW( L"WIN4WINE_SESSION_REQUEST", app, MAX_PATH ) - 1 < MAX_PATH - 1)
+    {
+        const char *request = (flags & EWX_REBOOT) ? "reboot\n" :
+                              (flags & (EWX_SHUTDOWN | EWX_POWEROFF)) ? "shutdown\n" : "logoff\n";
+        HANDLE file = CreateFileW( app, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
+        DWORD written;
+        if (file != INVALID_HANDLE_VALUE)
+        {
+            WriteFile( file, request, strlen( request ), &written, NULL );
+            CloseHandle( file );
+        }
+        else ERR( "cannot record session request in %s\n", debugstr_w(app) );
+    }
+
     GetSystemDirectoryW( app, MAX_PATH - ARRAY_SIZE( L"\\wineboot.exe" ));
     lstrcatW( app, L"\\wineboot.exe" );
     lstrcpyW( cmdline, app );
