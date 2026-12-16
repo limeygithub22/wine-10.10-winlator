@@ -76,7 +76,8 @@ COLORREF WINAPI GetThemeSysColor(HTHEME hTheme, int iColorID)
     TRACE("(%p, %d)\n", hTheme, iColorID);
     SetLastError(0);
     if(hTheme) {
-        if((tp = MSSTYLES_FindMetric(TMT_COLOR, iColorID))) {
+        if(iColorID >= 0 && iColorID <= TMT_LASTCOLOR - TMT_FIRSTCOLOR
+           && (tp = MSSTYLES_FindMetric(TMT_COLOR, TMT_FIRSTCOLOR + iColorID))) {
             COLORREF color;
             hr = MSSTYLES_GetPropertyColor(tp, &color);
             if(SUCCEEDED(hr))

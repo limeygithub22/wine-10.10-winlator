@@ -118,6 +118,8 @@ HRESULT WINAPI GetThemeFont(HTHEME hTheme, HDC hdc, int iPartId,
                             int iStateId, int iPropId, LOGFONTW *pFont)
 {
     PTHEME_PROPERTY tp;
+    HDC screen_dc = NULL;
+    HRESULT hr;
 
     TRACE("(%d, %d, %d)\n", iPartId, iStateId, iPropId);
     if(!hTheme)
@@ -125,7 +127,12 @@ HRESULT WINAPI GetThemeFont(HTHEME hTheme, HDC hdc, int iPartId,
 
     if(!(tp = MSSTYLES_FindProperty(hTheme, iPartId, iStateId, TMT_FONT, iPropId)))
         return E_PROP_ID_UNSUPPORTED;
-    return MSSTYLES_GetPropertyFont(tp, hdc, pFont);
+    /* The public API accepts NULL for the DC; font points still need the
+       logical screen DPI, as in GetThemeSysFont. */
+    if (!hdc) hdc = screen_dc = GetDC(NULL);
+    hr = MSSTYLES_GetPropertyFont(tp, hdc, pFont);
+    if (screen_dc) ReleaseDC(NULL, screen_dc);
+    return hr;
 }
 
 /***********************************************************************
