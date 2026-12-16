@@ -26,6 +26,7 @@
 #include "wine/asm.h"
 #include "wine/exception.h"
 #include "wine/debug.h"
+#include "wine/win4wine.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(win);
 
@@ -660,6 +661,9 @@ void WINAPI SwitchToThisWindow( HWND hwnd, BOOL alt_tab )
 {
     if (IsIconic( hwnd )) NtUserShowWindow( hwnd, SW_RESTORE );
     else BringWindowToTop( hwnd );
+    /* Windows also makes it the foreground window; an external shell's
+       taskbar (ReactOS's) switches tasks with this alone. */
+    if (win4wine_external_shell()) NtUserSetForegroundWindow( hwnd );
 }
 
 

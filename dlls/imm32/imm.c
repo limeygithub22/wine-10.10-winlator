@@ -22,6 +22,7 @@
 #define COBJMACROS
 #include "initguid.h"
 #include "imm_private.h"
+#include "wine/win4wine.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(imm);
 
@@ -943,6 +944,10 @@ static HWND get_ime_ui_window(void)
     struct ime *ime;
 
     if (!(ime = imc_select_ime( imc ))) return 0;
+
+    /* win4wine: the UI window goes with the default IME window that owns it,
+       as when XP's Run dialog closes; a later one gets a new UI window */
+    if (imc->ui_hwnd && win4wine_external_shell() && !IsWindow( imc->ui_hwnd )) imc->ui_hwnd = 0;
 
     if (!imc->ui_hwnd)
     {

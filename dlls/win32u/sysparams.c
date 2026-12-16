@@ -36,6 +36,7 @@
 #include "d3dkmdt.h"
 #include "wine/wingdi16.h"
 #include "wine/server.h"
+#include "wine/win4wine.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(system);
 
@@ -6321,6 +6322,10 @@ BOOL WINAPI NtUserSystemParametersInfo( UINT action, UINT val, void *ptr, UINT w
         break;
     case SPI_GETSELECTIONFADE:
         ret = get_entry( &entry_SELECTIONFADE, val, ptr );
+        /* win4wine: the X server and win4wine's compositor show no window
+           opacity, so the shell's fade of a chosen menu item stays opaque
+           until it ends, and a screen capture can keep it */
+        if (ret && ptr && win4wine_external_shell()) *(BOOL *)ptr = FALSE;
         break;
     case SPI_SETSELECTIONFADE:
         ret = set_entry( &entry_SELECTIONFADE, val, ptr, winini );
