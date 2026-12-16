@@ -551,3 +551,14 @@ BOOL WINAPI SetupDiGetClassRegistryPropertyW(const GUID *class, DWORD prop, DWOR
     SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
     return FALSE;
 }
+
+
+/***********************************************************************
+ *      CM_Is_Dock_Station_Present (SETUPAPI.@)
+ */
+CONFIGRET WINAPI CM_Is_Dock_Station_Present(PBOOL present)
+{
+    if (!present) return CR_INVALID_POINTER;
+    *present = FALSE;
+    return CR_SUCCESS;
+}
