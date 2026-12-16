@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+    branches: [xp-shell, main]
+  pull_request:
+    branches: [xp-shell, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential flex bison pkg-config gettext \
+            libx11-dev libxext-dev libxrender-dev libxrandr-dev libxi-dev libxcursor-dev \
+            libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev \
+            libgnutls28-dev libgl-dev libasound2-dev libpulse-dev libdbus-1-dev \
+            libudev-dev libcups2-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
+
+      - name: Configure
+        run: |
+          ./configure --enable-win64
+
+      - name: Build
+        run: |
+          make -j"$(nproc)"
