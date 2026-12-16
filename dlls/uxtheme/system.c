@@ -591,7 +591,11 @@ static HRESULT UXTHEME_SetWindowProperty(HWND hwnd, ATOM aProp, LPCWSTR pszValue
     if(oldValue)
         DeleteAtom(oldValue);
     if(pszValue) {
-        ATOM atValue = AddAtomW(pszValue);
+        ATOM atValue;
+
+        /* SetWindowTheme(hwnd, L"", L"") turns visual styles off for one window. */
+        if(!pszValue[0]) pszValue = L"0";
+        atValue = AddAtomW(pszValue);
         if(!atValue
            || !SetPropW(hwnd, (LPCWSTR)MAKEINTATOM(aProp), (LPWSTR)MAKEINTATOM(atValue))) {
             HRESULT hr = HRESULT_FROM_WIN32(GetLastError());

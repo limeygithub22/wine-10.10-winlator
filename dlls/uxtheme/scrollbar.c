@@ -136,6 +136,10 @@ void WINAPI UXTHEME_ScrollBarDraw(HWND hwnd, HDC dc, INT bar, enum SCROLL_HITTES
                 }
             }
 
+            /* Each arrow can be disabled independently of its window. */
+            if (enable_flags & ESB_DISABLE_UP) uparrowstate = ABS_UPDISABLED;
+            if (enable_flags & ESB_DISABLE_DOWN) downarrowstate = ABS_DOWNDISABLED;
+
             partrect = *rect;
             partrect.bottom = partrect.top + arrowsize;
             DrawThemeBackground(theme, dc, SBP_ARROWBTN, uparrowstate, &partrect, NULL);
@@ -207,6 +211,10 @@ void WINAPI UXTHEME_ScrollBarDraw(HWND hwnd, HDC dc, INT bar, enum SCROLL_HITTES
                         rightarrowstate = ABS_RIGHTHOT;
                 }
             }
+
+            /* Each arrow can be disabled independently of its window. */
+            if (enable_flags & ESB_DISABLE_LEFT) leftarrowstate = ABS_LEFTDISABLED;
+            if (enable_flags & ESB_DISABLE_RIGHT) rightarrowstate = ABS_RIGHTDISABLED;
 
             partrect = *rect;
             partrect.right = partrect.left + arrowsize;
