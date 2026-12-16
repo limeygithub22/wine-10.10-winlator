@@ -5689,7 +5689,8 @@ NTSTATUS WINAPI NtSetInformationFile( HANDLE handle, IO_STATUS_BLOCK *io,
             if (atime.QuadPart || mtime.QuadPart)
                 status = set_file_times( fd, &mtime, &atime );
 
-            if (status == STATUS_SUCCESS)
+            /* FileAttributes of 0 leaves the attributes unchanged (SetFileTime etc.). */
+            if (status == STATUS_SUCCESS && info->FileAttributes)
                 status = fd_set_file_info( fd, info->FileAttributes,
                                            unix_name && is_hidden_file( unix_name ));
 
