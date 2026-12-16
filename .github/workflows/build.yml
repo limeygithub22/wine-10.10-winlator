@@ -28,8 +28,27 @@ jobs:
       - name: Configure
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          CC=gcc ./configure --enable-win64
+          mkdir -p "$GITHUB_WORKSPACE/wine-install"
+          extra=()
+          for version in {24..43}; do extra+=(--disable-d3dx9_$version); done
+          for version in {33..43}; do extra+=(--disable-d3dx10_$version); done
+          for version in {33..42} 46 47; do extra+=(--disable-d3dcompiler_$version); done
+          CC=gcc "$GITHUB_WORKSPACE/configure" --prefix="$GITHUB_WORKSPACE/wine-install" \
+            --enable-archs="i386,x86_64" --without-wayland --disable-tests "${extra[@]}"
 
       - name: Build
         run: |
           make -j"$(nproc)"
+
+      - name: Install
+        run: |
+          make install
+          echo "xp-shell" > wine-install/win4wine-build
+          (cd wine-install && tar -cJf ../wine-xp-shell.tar.xz .)
+
+      - name: Upload wine artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wine-xp-shell
+          path: wine-xp-shell.tar.xz
+          retention-days: 7
