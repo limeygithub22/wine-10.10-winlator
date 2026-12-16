@@ -31,6 +31,7 @@
 #include "wine/asm.h"
 #include "wine/exception.h"
 #include "wine/debug.h"
+#include "wine/win4wine.h"
 
 WINE_DEFAULT_DEBUG_CHANNEL(wow);
 
@@ -634,6 +635,18 @@ NTSTATUS WINAPI wow64_NtQueryInformationProcess( UINT *args )
 
             if (!(status = NtQueryInformationProcess( handle, class, &data, sizeof(data), NULL )))
             {
+                /* Hide WOW64 from the renamed XP shell so it takes 32-bit paths. */
+                if (class == ProcessWow64Information && handle == GetCurrentProcess()
+                    && win4wine_external_shell())
+                {
+                    static const WCHAR name[] = L"xp-explorer.exe";
+                    UNICODE_STRING image = NtCurrentTeb()->Peb->ProcessParameters->ImagePathName;
+                    USHORT len = image.Length / sizeof(WCHAR);
+                    USHORT count = (USHORT)(sizeof(name)/sizeof(name[0]) - 1);
+                    if (len > count && image.Buffer[len - count - 1] == L'\\'
+                        && !_wcsnicmp( image.Buffer + len - count, name, count ))
+                        data = 0;
+                }
                 *(ULONG *)ptr = data;
                 if (retlen) *retlen = sizeof(ULONG);
             }
