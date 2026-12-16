@@ -70,8 +70,6 @@ static inline int win4wine_shell_name_is( const WCHAR *name, unsigned int len, c
     return i == len && !expected[i];
 }
 
-#ifdef _NTSYSTEM_
-
 static inline int win4wine_external_shell(void)
 {
     UNICODE_STRING name = RTL_CONSTANT_STRING( L"WIN4WINE_EXTERNAL_SHELL" ), value = { 0 };
@@ -99,32 +97,6 @@ static inline enum win4wine_shell win4wine_shell(void)
     }
     return kind;
 }
-
-#else
-
-static inline int win4wine_external_shell(void)
-{
-    return GetEnvironmentVariableW( L"WIN4WINE_EXTERNAL_SHELL", NULL, 0 ) != 0;
-}
-
-static inline enum win4wine_shell win4wine_shell(void)
-{
-    static int kind = -1;
-
-    if (!win4wine_external_shell()) return WIN4WINE_SHELL_NONE;
-    if (kind < 0)
-    {
-        DWORD len;
-        WCHAR buffer[16];
-
-        if (!(len = GetEnvironmentVariableW( L"WIN4WINE_SHELL", buffer, ARRAY_SIZE(buffer) )))
-            kind = GetLastError() == ERROR_ENVVAR_NOT_FOUND ? WIN4WINE_SHELL_XP : WIN4WINE_SHELL_OTHER;
-        else kind = len < ARRAY_SIZE(buffer) ? WIN4WINE_SHELL_KIND( buffer, len ) : WIN4WINE_SHELL_OTHER;
-    }
-    return kind;
-}
-
-#endif
 
 #endif
 
