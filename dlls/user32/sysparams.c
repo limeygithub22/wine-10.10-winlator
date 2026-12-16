@@ -439,8 +439,14 @@ BOOL WINAPI SetDoubleClickTime( UINT interval )
 /*************************************************************************
  *		GetSysColor (USER32.@)
  */
+/* SetSysColorsTemp's colours and brushes for this process, or none. */
+static COLORREF *temp_colors;
+static HBRUSH *temp_brushes;
+static DWORD_PTR temp_count;
+
 COLORREF WINAPI DECLSPEC_HOTPATCH GetSysColor( INT index )
 {
+    if (temp_colors && index >= 0 && (DWORD_PTR)index < temp_count) return temp_colors[index];
     return NtUserGetSysColor( index );
 }
 
@@ -450,7 +456,36 @@ COLORREF WINAPI DECLSPEC_HOTPATCH GetSysColor( INT index )
  */
 DWORD_PTR WINAPI SetSysColorsTemp( const COLORREF *pPens, const HBRUSH *pBrushes, DWORD_PTR n)
 {
-    FIXME( "no longer supported\n" );
+    TRACE( "(%p,%p,%Iu)\n", pPens, pBrushes, n );
+    if (pPens && pBrushes)
+    {
+        COLORREF *colors;
+        HBRUSH *brushes;
+        if (!n) return FALSE;
+        if (!(colors = HeapAlloc( GetProcessHeap(), 0, n * sizeof(*colors) ))) return FALSE;
+        if (!(brushes = HeapAlloc( GetProcessHeap(), 0, n * sizeof(*brushes) )))
+        {
+            HeapFree( GetProcessHeap(), 0, colors );
+            return FALSE;
+        }
+        memcpy( colors, pPens, n * sizeof(*colors) );
+        memcpy( brushes, pBrushes, n * sizeof(*brushes) );
+        HeapFree( GetProcessHeap(), 0, temp_colors );
+        HeapFree( GetProcessHeap(), 0, temp_brushes );
+        temp_colors = colors;
+        temp_brushes = brushes;
+        temp_count = n;
+        return (DWORD_PTR)colors;
+    }
+    if (!pPens && !pBrushes)
+    {
+        HeapFree( GetProcessHeap(), 0, temp_colors );
+        HeapFree( GetProcessHeap(), 0, temp_brushes );
+        temp_colors = NULL;
+        temp_brushes = NULL;
+        temp_count = 0;
+        return TRUE;
+    }
     return FALSE;
 }
 
@@ -460,6 +495,7 @@ DWORD_PTR WINAPI SetSysColorsTemp( const COLORREF *pPens, const HBRUSH *pBrushes
  */
 HBRUSH WINAPI DECLSPEC_HOTPATCH GetSysColorBrush( INT index )
 {
+    if (temp_brushes && index >= 0 && (DWORD_PTR)index < temp_count && temp_brushes[index]) return temp_brushes[index];
     return NtUserGetSysColorBrush( index );
 }
 
