@@ -33,6 +33,7 @@
 
 #include "wine/exception.h"
 #include "wine/debug.h"
+#include "wine/win4wine.h"
 #include "wine/list.h"
 #include "ntdll_misc.h"
 #include "ddk/ntddk.h"
@@ -3273,7 +3274,10 @@ static NTSTATUS find_dll_file( const WCHAR *load_path, const WCHAR *libname, UNI
                 TRACE( "Skipping file search for %s.\n", debugstr_w(libname) );
                 return STATUS_DLL_NOT_FOUND;
             }
-            if (!open_known_dll( libname, nt_name, pwm, mapping, image_info, id )) return STATUS_SUCCESS;
+            /* With the opt-in, let comctl32 resolve beside the executable so the
+               external shell keeps its own v6 copy instead of the known DLL. */
+            if (!(win4wine_external_shell() && !wcsicmp( libname, L"comctl32.dll" )) &&
+                !open_known_dll( libname, nt_name, pwm, mapping, image_info, id )) return STATUS_SUCCESS;
         }
     }
 
