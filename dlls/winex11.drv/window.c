@@ -2279,6 +2279,25 @@ static void create_whole_window( struct x11drv_win_data *data )
 
     x11drv_xinput2_enable( data->display, data->whole_window );
     set_initial_wm_hints( data->display, data->whole_window, data->hwnd );
+    /* Expose Win32 identity to the companion WM without depending on titles. */
+    {
+        WCHAR buffer[256];
+        char class_name[256];
+        UNICODE_STRING name = { 0, sizeof(buffer), buffer };
+        unsigned int length, i;
+        unsigned long hwnd = HandleToULong( data->hwnd );
+
+        length = NtUserGetClassName( data->hwnd, FALSE, &name );
+        for (i = 0; i < length && i < sizeof(class_name) - 1; i++)
+            class_name[i] = buffer[i] < 128 ? buffer[i] : '?';
+        class_name[i] = 0;
+        XChangeProperty( data->display, data->whole_window,
+                         XInternAtom( data->display, "_WIN4WINE_CLASS", False ),
+                         XA_STRING, 8, PropModeReplace, (unsigned char *)class_name, i );
+        XChangeProperty( data->display, data->whole_window,
+                         XInternAtom( data->display, "_WIN4WINE_HWND", False ),
+                         XA_CARDINAL, 32, PropModeReplace, (unsigned char *)&hwnd, 1 );
+    }
     set_wm_hints( data );
 
     XSaveContext( data->display, data->whole_window, winContext, (char *)data->hwnd );
